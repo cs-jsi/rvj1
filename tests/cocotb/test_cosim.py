@@ -13,6 +13,7 @@ from rvj1.sequence import irq_rand_seq
 from riscv.sim import sim_t
 from riscv.cfg import cfg_t, mem_cfg_t
 from riscv.debug_module import debug_module_config_t
+from riscv.processor import HR_REGULAR, HR_NONE
 from elftools.elf.elffile import ELFFile
 from cpu_tb import CpuTB
 
@@ -47,7 +48,8 @@ async def test_cosim(
     elf,
     log
 ):
-    generate_irqs = False
+    enable_irq_sequence = elf_flag_present(elf, )
+    enable_debug_sequence = False
     log.info(f"Running test with ELF file: {elf}")
     exit_addr = int(os.environ.get("EXIT_ADDR"))
     # Setup simulator
@@ -69,11 +71,15 @@ async def test_cosim(
     spike.start() # Initialize simulation (load ELF, setup boot rom)
     hart0.reset()
     hart0.step(5) # Get out of trampoline
+    from remote_pdb import RemotePdb; rpdb = RemotePdb("127.0.0.1", 4000)
+    rpdb.set_trace()
     assert (hart0.state.pc & 0xFFFF_FFFF) == START_PC, (
         f"After 5 steps PC should be {hex(START_PC)}, not {hex(hart0.state.pc)}."
     )
-    if generate_irqs:
+    if enable_irq_sequence:
         tb.schedule(irq_rand_seq(irq_drv=tb.irq_drv), blocking=False)
+    if enable_debug_sequence:
+        tb.schedule(debug_req_rand_seq(debug_drv=tb.debug_drv), blocking=False)
     while True:
         rvfi_msg = await tb.rvfi_mon.wait_for(MonitorEvent.CAPTURE)
         sync_hart_state(rvfi_msg, hart0)
@@ -118,3 +124,7 @@ def sync_hart_state(rvfi_msg, hart) -> None:
         hart.state.mip.backdoor_write_with_mask(0xFFFF_FFFF, rvfi_msg.csr_mip_rdata)
         hart.step(1)
         hart.state.mip.backdoor_write_with_mask(0xFFFF_FFFF, 0x0)
+    if rvfi_msg.dbg_mode:
+        hart.halt_request = HR_REGULAR # Set halt request to match debug mode (dbg is cause)
+        hart.step(0) # Step to enter debug mode
+        hart.halt_request = HR_NONE # Clear halt request to match debug mode exit

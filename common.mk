@@ -10,20 +10,25 @@ VERILATOR ?= verilator
 RVGEN     ?= rvgen
 DTC       ?= dtc
 
+# Random
+RAND_SEED ?= 42
+
 # Sources
-MKFILE_PATH         := $(abspath $(lastword $(MAKEFILE_LIST)))
-ROOT_DIR            := $(dir $(MKFILE_PATH))
-TEST_DIR            := $(abspath $(ROOT_DIR)/tests)
-TB_DIR              := $(abspath $(ROOT_DIR)/tb)
-SCRIPTS_DIR         := $(abspath $(ROOT_DIR)/scripts)
-CONFIG_DIR          := $(abspath $(ROOT_DIR)/config)
-TEST_RVTESTS_DIR    := $(abspath $(TEST_DIR)/riscv-tests)
-TEST_RISCOF_DIR     := $(abspath $(TEST_DIR)/riscof)
-TEST_RVGEN_DIR 	    := $(abspath $(TEST_DIR)/rvgen)
-TEST_RISCV_ARCH_DIR := $(abspath $(TEST_DIR)/riscv-arch-test)
-TEST_BRINGUP_DIR    := $(abspath $(TEST_DIR)/bringup)
-TEST_COCOTB_DIR     := $(abspath $(TEST_DIR)/cocotb)
-BENDER_YAML_FILE    := $(abspath $(ROOT_DIR)/Bender.yml)
+MKFILE_PATH          := $(abspath $(lastword $(MAKEFILE_LIST)))
+ROOT_DIR             := $(dir $(MKFILE_PATH))
+TEST_DIR             := $(abspath $(ROOT_DIR)/tests)
+TB_DIR               := $(abspath $(ROOT_DIR)/tb)
+SCRIPTS_DIR          := $(abspath $(ROOT_DIR)/scripts)
+CONFIG_DIR           := $(abspath $(ROOT_DIR)/config)
+TEST_RVTESTS_DIR     := $(abspath $(TEST_DIR)/riscv-tests)
+TEST_RISCOF_DIR      := $(abspath $(TEST_DIR)/riscof)
+TEST_RVGEN_DIR 	     := $(abspath $(TEST_DIR)/rvgen)
+TEST_RISCV_ARCH_DIR  := $(abspath $(TEST_DIR)/riscv-arch-test)
+TEST_BRINGUP_DIR     := $(abspath $(TEST_DIR)/bringup)
+TEST_COCOTB_DIR      := $(abspath $(TEST_DIR)/cocotb)
+TEST_RISCVDV_DIR     := $(abspath $(TEST_DIR)/riscv-dv)
+TEST_RISCVDV_CFG_DIR := $(abspath $(TEST_DIR)/riscv-dv-cfg)
+BENDER_YAML_FILE     := $(abspath $(ROOT_DIR)/Bender.yml)
 
 # Configuration
 CONFIG ?= rv32i
@@ -38,6 +43,7 @@ BUILD_TEST_RISCOF_DIR  := $(abspath $(BUILD_TEST_DIR)/riscof)
 BUILD_TEST_RVGEN_DIR   := $(abspath $(BUILD_TEST_DIR)/rvgen)
 BUILD_TEST_COCOTB_DIR  := $(abspath $(BUILD_TEST_DIR)/cocotb)
 BUILD_TEST_BRINGUP_DIR := $(abspath $(BUILD_TEST_DIR)/bringup)
+BUILD_TEST_RISCVDV_DIR := $(abspath $(BUILD_TEST_DIR)/riscv-dv)
 BUILD_CONFIG_DIR       := $(abspath $(BUILD_DIR)/config)
 BUILD_CONFIG_SIM_FLIST := $(abspath $(BUILD_CONFIG_DIR)/sim_sources.flist)
 BUILD_CONFIG_DTB       := $(abspath $(BUILD_CONFIG_DIR)/sim.dtb)

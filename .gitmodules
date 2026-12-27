@@ -4,3 +4,6 @@
 [submodule "tb/riscv-tests"]
 	path = tests/riscv-tests
 	url = https://github.com/riscv-software-src/riscv-tests
+[submodule "tests/riscv-dv"]
+	path = tests/riscv-dv
+	url = https://github.com/chipsalliance/riscv-dv
