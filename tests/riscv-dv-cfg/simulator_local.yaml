@@ -163,6 +163,7 @@
               +incdir+<setting>
               +incdir+<user_extension>
               -j `nproc`
+              -O3
               -o <out>/Vuvm
               -Wno-WIDTHTRUNC
               -Wno-WIDTHEXPAND

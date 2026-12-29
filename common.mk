@@ -69,5 +69,5 @@ RISCV_OBJDUMP ?= $(RISCV_PREFIX)objdump
 # HELPER FUNCTIONS
 # Convert GNU style arch string to rvgen style arch string
 define gnu2rvgen
-$(patsubst %_zicsr,%,$(1))
+$(patsubst %_zicsr_zifencei,%,$(1))
 endef

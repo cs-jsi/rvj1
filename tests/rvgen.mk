@@ -23,7 +23,7 @@ RVGEN_USER_DEFINE_FILE := $(TEST_RVGEN_DIR)/user_define.h
 RVGEN_USER_INIT_FILE   := $(TEST_RVGEN_DIR)/user_init.s
 
 RVGEN_ARGS := \
-	--target $(ISA) \
+	--target $(call gnu2rvgen,$(ISA)) \
 	--mabi $(MABI) \
 	--test $(RVGEN_TEST_CLASSES_STR) \
 	--steps gen \

@@ -32,7 +32,7 @@ CONFIGS    = get_valid_configs()
 
 ELF_GROUP_DIRS = {
     "regcmp": ["bringup"],
-    "cosim": ["rvgen", "riscv-tests"],
+    "cosim": ["rvgen", "riscv-tests", 'riscv-dv'],
 }
 SKIP_LIST = (
     "rv32ic-bringup-misaligned_jal", # C extension has no misaligned jumps
@@ -246,7 +246,8 @@ def pytest_collection_modifyitems(config, items):
         "bringup": 0,
         "rvgen": 1,
         "riscv-tests": 2,
-        "explicit": 3
+        "riscv-dv": 3,
+        "explicit": 4
     }
     order2 = {
         "rvj1_ifu" : 0,
