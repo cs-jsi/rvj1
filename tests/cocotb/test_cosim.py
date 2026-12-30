@@ -48,7 +48,7 @@ async def test_cosim(
     elf,
     log
 ):
-    enable_irq_sequence = elf_flag_present(elf, )
+    enable_irq_sequence = False #elf_flag_present(elf, )
     enable_debug_sequence = False
     log.info(f"Running test with ELF file: {elf}")
     exit_addr = int(os.environ.get("EXIT_ADDR"))

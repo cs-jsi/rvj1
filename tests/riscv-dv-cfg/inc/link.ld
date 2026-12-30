@@ -3,15 +3,20 @@ ENTRY(_start)
 
 PHDRS
 {
-  rom PT_LOAD FLAGS(5);
-  text PT_LOAD FLAGS(5);
-  data PT_LOAD FLAGS(6);
+  debug_rom PT_LOAD FLAGS(5);
+  debug_exception PT_LOAD FLAGS(5);
+  text  PT_LOAD FLAGS(5);
+  data  PT_LOAD FLAGS(6);
 }
 
 SECTIONS
 {
-  . = 0x000;
-  .debug_rom : { KEEP(*(.debug_rom)) } :rom
+  . = 0x10c;
+  .debug_exception : { KEEP(*(.debug_exception)) } :debug_exception
+  
+  . = 0x800;
+  .debug_rom : { KEEP(*(.debug_rom)) } :debug_rom
+  
 
   . = 0x80000000;
   .text.init : { *(.text.init) } :text

@@ -153,6 +153,8 @@
   gen_opts: >
     +instr_cnt=6000
     +no_ebreak=0
+    +gen_debug_section=1
+    +num_debug_sub_program=1
   rtl_test: core_base_test
   sim_opts: >
     +enable_debug_seq=1

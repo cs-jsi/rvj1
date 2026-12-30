@@ -11,8 +11,9 @@ RISCV_DV_TESTLIST            := $(abspath $(TEST_RISCVDV_CFG_DIR)/$(CONFIG)/test
 RISCV_DV_BINARY              := $(abspath $(BUILD_TEST_RISCVDV_DIR)/Vuvm)
 BUILD_TEST_RISCVDV_ASM_DIR   := $(abspath $(BUILD_TEST_RISCVDV_DIR)/asm_test)
 ANNOTATE_ELF_PY              := $(abspath $(SCRIPTS_DIR)/annotate_elf.py)
+ADD_DEBUG_SECTION_PY         := $(abspath $(SCRIPTS_DIR)/add_debug_section.py)
 TEST_RISCVDV_CFG_INCLUDE_DIR := $(TEST_RISCVDV_CFG_DIR)/inc
-TEST_RISCVDV_CFG_LINK_SCRIPT := $(TEST_RISCVDV_CFG_DIR)/link.ld
+TEST_RISCVDV_CFG_LINK_SCRIPT := $(TEST_RISCVDV_CFG_INCLUDE_DIR)/link.ld
 
 RISCV_GCC_ARGS  := \
 	-I $(TEST_RISCVDV_CFG_INCLUDE_DIR) \
@@ -45,10 +46,15 @@ RISCV_DV_TESTS_2 := \
 
 RISCV_DV_TESTS := $(RISCV_DV_TESTS_1) $(RISCV_DV_TESTS_2)
 
-RISCV_DV_ASM_FILES := $(foreach test,$(RISCV_DV_TESTS_2),$(test)_0.S $(test)_1.S)
-RISCV_DV_ASM_FILES += $(foreach test,$(RISCV_DV_TESTS_1),$(test)_0.S)
-RISCV_DV_OBJ_FILES := $(foreach test,$(RISCV_DV_ASM_FILES),$(BUILD_TEST_RISCVDV_ASM_DIR)/$(test:.S=.out))
-RISCV_DV_ELF_FILES := $(foreach test,$(RISCV_DV_ASM_FILES),$(BUILD_TEST_RISCVDV_ASM_DIR)/$(test:.S=.elf))
+RISCV_DV_ASM_FILES     := $(foreach test,$(RISCV_DV_TESTS_2),$(BUILD_TEST_RISCVDV_ASM_DIR)/$(test)_0.S $(BUILD_TEST_RISCVDV_ASM_DIR)/$(test)_1.S)
+RISCV_DV_ASM_FILES     += $(foreach test,$(RISCV_DV_TESTS_1),$(BUILD_TEST_RISCVDV_ASM_DIR)/$(test)_0.S)
+RISCV_DV_ASM_MOD_FILES := $(foreach test,$(RISCV_DV_ASM_FILES),$(test:.S=.mod.S))
+RISCV_DV_OBJ_FILES     := $(foreach test,$(RISCV_DV_ASM_FILES),$(test:.S=.out))
+RISCV_DV_ELF_FILES     := $(foreach test,$(RISCV_DV_ASM_FILES),$(test:.S=.elf))
+
+RISCV_DV_GEN_INPUTS := \
+	$(RISCV_DV_TESTLIST) \
+	$(RISCV_DV_SIM_YAML)
 
 RISCV_DV_FLAGS := \
 	--simulator_yaml=$(RISCV_DV_SIM_YAML) \
@@ -74,20 +80,37 @@ $(RISCV_DV_TESTS): %: $(RISCV_DV_BINARY)
 	cd $(BUILD_TEST_RISCVDV_DIR) && \
 	PYTHONPATH=$(PYTHONPATH):$(PYGEN_DIR) $(PYTHON) $(RISCV_DV_RUN_PY) --so $(RISCV_DV_FLAGS) --test "$@" 2>&1 | tee $(BUILD_TEST_RISCVDV_DIR)/$@.log
 
-# Assembly files are produced as side effects of their test's recipe.
-$(foreach t,$(RISCV_DV_TESTS_2),\
-  $(BUILD_TEST_RISCVDV_ASM_DIR)/$(t)_0.S \
-  $(BUILD_TEST_RISCVDV_ASM_DIR)/$(t)_1.S): | $(RISCV_DV_TESTS)
 
-$(foreach t,$(RISCV_DV_TESTS_1),\
-  $(BUILD_TEST_RISCVDV_ASM_DIR)/$(t)_0.S): | $(RISCV_DV_TESTS)
+define TWO_INSTANCE_RULE
+$(BUILD_TEST_RISCVDV_ASM_DIR)/$(1)_0.S \
+$(BUILD_TEST_RISCVDV_ASM_DIR)/$(1)_1.S &: $(RISCV_DV_GEN_INPUTS) $(RISCV_DV_BINARY)
+	@mkdir -p $(BUILD_TEST_RISCVDV_ASM_DIR)
+	cd $(BUILD_TEST_RISCVDV_DIR) && \
+	PYTHONPATH=$(PYTHONPATH):$(PYGEN_DIR) $(PYTHON) $(RISCV_DV_RUN_PY) \
+	  --so $(RISCV_DV_FLAGS) --test "$(1)" \
+	  2>&1 | tee $(BUILD_TEST_RISCVDV_DIR)/$(1).log
+endef
 
-$(RISCV_DV_OBJ_FILES): $(BUILD_TEST_RISCVDV_ASM_DIR)/%.out: $(BUILD_TEST_RISCVDV_ASM_DIR)/%.S
-	$(RISCV_GCC) $(RISCV_GCC_ARGS) -c $< -o $@
+define ONE_INSTANCE_RULE
+$(BUILD_TEST_RISCVDV_ASM_DIR)/$(1)_0.S: $(RISCV_DV_GEN_INPUTS) $(RISCV_DV_BINARY)
+	@mkdir -p $(BUILD_TEST_RISCVDV_ASM_DIR)
+	cd $(BUILD_TEST_RISCVDV_DIR) && \
+	PYTHONPATH=$(PYTHONPATH):$(PYGEN_DIR) $(PYTHON) $(RISCV_DV_RUN_PY) \
+	  --so $(RISCV_DV_FLAGS) --test "$(1)" \
+	  2>&1 | tee $(BUILD_TEST_RISCVDV_DIR)/$(1).log
+endef
+
+$(foreach t,$(RISCV_DV_TESTS_2),$(eval $(call TWO_INSTANCE_RULE,$(t))))
+$(foreach t,$(RISCV_DV_TESTS_1),$(eval $(call ONE_INSTANCE_RULE,$(t))))
+
+$(RISCV_DV_ASM_MOD_FILES): $(BUILD_TEST_RISCVDV_ASM_DIR)/%.mod.S: $(BUILD_TEST_RISCVDV_ASM_DIR)/%.S
+	$(PYTHON) $(ADD_DEBUG_SECTION_PY) --input_asm $<  --output_asm $@
+
+$(RISCV_DV_OBJ_FILES): $(BUILD_TEST_RISCVDV_ASM_DIR)/%.out: $(BUILD_TEST_RISCVDV_ASM_DIR)/%.mod.S
+	$(RISCV_GCC) $(RISCV_GCC_ARGS) $< -o $@
 
 $(RISCV_DV_ELF_FILES): $(BUILD_TEST_RISCVDV_ASM_DIR)/%.elf: $(BUILD_TEST_RISCVDV_ASM_DIR)/%.out
 	$(PYTHON) $(ANNOTATE_ELF_PY) --testlist $(RISCV_DV_TESTLIST) --input_file $< --output_file $@
 
-.PHONY: all tests $(RISCV_DV_TESTS) 
-tests: $(RISCV_DV_ELF_FILES)
-all: tests
+.PHONY: all 	
+all: $(RISCV_DV_ELF_FILES)
