@@ -279,6 +279,7 @@ package rvj1_pkg;
         rvfi_csr_t       csr_rmask;
         rvfi_csr_t       csr_wdata;
         rvfi_csr_t       csr_wmask;
+        logic            ext_dbg_req;
     } rvfi_stage_info_t;
     `endif
 

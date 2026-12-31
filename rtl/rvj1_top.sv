@@ -174,6 +174,7 @@ module rvj1_top import rvj1_pkg::*; #(
   logic [XLEN-1:0] org_instr;
   logic            late_jump;
   logic            late_csr_mod;
+  logic            ext_dbg_req_accepted;
   `endif
 
   /****************************************
@@ -475,6 +476,7 @@ module rvj1_top import rvj1_pkg::*; #(
     .rvfi_csr_rmask         (rvfi_csr_rmask),
     .rvfi_csr_wdata         (rvfi_csr_wdata),
     .rvfi_csr_wmask         (rvfi_csr_wmask),
+    .ext_dbg_req_accepted_o (ext_dbg_req_accepted),
     .exception_o            (synhr_trap),
     .interrupt_o            (interrupt),
     .late_jump_o            (late_jump),
@@ -544,6 +546,7 @@ module rvj1_top import rvj1_pkg::*; #(
     exec_stage_comb.csr_rmask      = '0;
     exec_stage_comb.csr_wdata      = '0;
     exec_stage_comb.csr_wmask      = '0;
+    exec_stage_comb.ext_dbg_req    = ext_dbg_req_accepted;
   end
   register next_insn_is_trap_reg (
     .clk  (clk_i),
@@ -631,25 +634,26 @@ module rvj1_top import rvj1_pkg::*; #(
     .byteaddr(retired_stage.lsu_addr[1:0]),
     .data_out(lsu_wdata_mod)
   );
-  assign rvfi_insn      = retired_stage.instr;
-  assign rvfi_trap      = retired_stage.trap;
-  assign rvfi_halt      = 1'b0;
-  assign rvfi_intr      = retired_stage.intr;
-  assign rvfi_mode      = 2'b11; // M-mode only
-  assign rvfi_ixl       = 2'b01; // MXL = 32
-  assign rvfi_rs1_addr  = retired_stage.rs1_addr;
-  assign rvfi_rs2_addr  = retired_stage.rs2_addr;
-  assign rvfi_rs1_rdata = retired_stage.rs1_rdata;
-  assign rvfi_rs2_rdata = retired_stage.rs2_rdata;
-  assign rvfi_rd_addr   = retired_stage.rd_addr;
-  assign rvfi_rd_wdata  = retired_stage.rd_wdata;
-  assign rvfi_pc_rdata  = retired_stage.pc_rdata;
-  assign rvfi_pc_wdata  = retired_stage.jmp_addr_valid ? retired_stage.jmp_addr : (retired_next_addr);
-  assign rvfi_mem_addr  = {retired_stage.lsu_addr[31:AddrExtraBits], {AddrExtraBits{1'b0}}};
-  assign rvfi_mem_rmask = is_write_cmd(retired_stage.lsu_cmd) ? '0 : retired_stage.lsu_strobe;
-  assign rvfi_mem_wmask = is_write_cmd(retired_stage.lsu_cmd) ? retired_stage.lsu_strobe : '0;
-  assign rvfi_mem_rdata = retired_stage.lsu_rdata;
-  assign rvfi_mem_wdata = lsu_wdata_mod;
+  assign rvfi_insn        = retired_stage.instr;
+  assign rvfi_trap        = retired_stage.trap;
+  assign rvfi_halt        = 1'b0;
+  assign rvfi_intr        = retired_stage.intr;
+  assign rvfi_mode        = 2'b11; // M-mode only
+  assign rvfi_ixl         = 2'b01; // MXL = 32
+  assign rvfi_rs1_addr    = retired_stage.rs1_addr;
+  assign rvfi_rs2_addr    = retired_stage.rs2_addr;
+  assign rvfi_rs1_rdata   = retired_stage.rs1_rdata;
+  assign rvfi_rs2_rdata   = retired_stage.rs2_rdata;
+  assign rvfi_rd_addr     = retired_stage.rd_addr;
+  assign rvfi_rd_wdata    = retired_stage.rd_wdata;
+  assign rvfi_pc_rdata    = retired_stage.pc_rdata;
+  assign rvfi_pc_wdata    = retired_stage.jmp_addr_valid ? retired_stage.jmp_addr : (retired_next_addr);
+  assign rvfi_mem_addr    = {retired_stage.lsu_addr[31:AddrExtraBits], {AddrExtraBits{1'b0}}};
+  assign rvfi_mem_rmask   = is_write_cmd(retired_stage.lsu_cmd) ? '0 : retired_stage.lsu_strobe;
+  assign rvfi_mem_wmask   = is_write_cmd(retired_stage.lsu_cmd) ? retired_stage.lsu_strobe : '0;
+  assign rvfi_mem_rdata   = retired_stage.lsu_rdata;
+  assign rvfi_mem_wdata   = lsu_wdata_mod;
+  assign rvfi_ext_dbg_req = retired_stage.ext_dbg_req;
 
   `RVFI_STAGE_CONN(mstatus);
   `RVFI_STAGE_CONN(mie);

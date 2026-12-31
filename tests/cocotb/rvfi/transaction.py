@@ -30,6 +30,7 @@ class RvfiTransaction(BaseTransaction):
     mem_wmask: int = -1
     mem_rdata: int = -1
     mem_wdata: int = -1
+    ext_dbg_req: int = -1
     csr_mstatus_rmask: int = -1
     csr_mstatus_wmask: int = -1
     csr_mstatus_rdata: int = -1

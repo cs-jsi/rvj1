@@ -6,7 +6,7 @@
 import forastero
 from forastero import DriverEvent, SeqContext
 from cocotb.triggers import ClockCycles
-from .transaction import DecoderBackpressure, LsuRequest, IfuJmpRequest, IrqRequest
+from .transaction import DecoderBackpressure, LsuRequest, IfuJmpRequest, IrqRequest, DbgRequest
 from .response import DecoderResponder
 from .request import LsuInitiator, IfuJmpInitiator, IrqDriver, DbgDriver
 
@@ -100,10 +100,10 @@ async def debug_req_rand_seq(
 ):
     while True:
         await ClockCycles(ctx.clk, ctx.random.randint(min_latency, max_latency))
-        async with ctx.lock(irq_drv):
-            irq_drv.enqueue(
+        async with ctx.lock(dbg_drv):
+            dbg_drv.enqueue(
                 DbgRequest(
                     req = ctx.random.random() > likelyhood,
                 )
             )
-            await irq_drv.wait_for(DriverEvent.PRE_DRIVE)
+            await dbg_drv.wait_for(DriverEvent.PRE_DRIVE)

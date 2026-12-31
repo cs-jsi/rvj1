@@ -29,6 +29,7 @@ rvfi_sigs = [
     "mem_wmask",
     "mem_rdata",
     "mem_wdata",
+    "ext_dbg_req"
 ]
 csrs = (
     "mstatus",

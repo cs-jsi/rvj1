@@ -92,6 +92,8 @@ module rvj1_ctrl import rvj1_pkg::*; #(
   output rvfi_csr_t rvfi_csr_wdata,
   output rvfi_csr_t rvfi_csr_wmask,
 
+  output logic ext_dbg_req_accepted_o,
+
   output logic exception_o,
   output logic interrupt_o,
   output logic late_jump_o,
@@ -389,6 +391,10 @@ module rvj1_ctrl import rvj1_pkg::*; #(
       dpc_next   = '0;
     end
   end
+
+  `ifdef RVFI
+  assign ext_dbg_req_accepted_o = ext_dbg_req & (dcsr_cause == DCSR_CAUSE_HALTREQ) & (state == eRUN);
+  `endif 
 
   always_comb begin
     exc_mtval = '0;

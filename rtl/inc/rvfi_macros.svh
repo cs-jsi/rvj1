@@ -993,7 +993,8 @@ localparam [11:0] csr_uindex_mip = 12'hFFF; \
   output [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN/8 - 1 : 0] rvfi_mem_rmask, \
   output [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN/8 - 1 : 0] rvfi_mem_wmask, \
   output [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_rdata, \
-  output [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_wdata \
+  output [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_wdata, \
+  output [`RISCV_FORMAL_NRET - 1 : 0]                        rvfi_ext_dbg_req \
   `rvformal_mem_fault_outputs \
   `rvformal_csr_mvendorid_outputs \
   `rvformal_csr_marchid_outputs \
@@ -1069,7 +1070,8 @@ localparam [11:0] csr_uindex_mip = 12'hFFF; \
   input [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN/8 - 1 : 0] rvfi_mem_rmask, \
   input [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN/8 - 1 : 0] rvfi_mem_wmask, \
   input [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_rdata, \
-  input [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_wdata \
+  input [`RISCV_FORMAL_NRET * `RISCV_FORMAL_XLEN   - 1 : 0] rvfi_mem_wdata, \
+  input [`RISCV_FORMAL_NRET -1 : 0]                         rvfi_ext_dbg_req \
   `rvformal_mem_fault_inputs \
   `rvformal_csr_mvendorid_inputs \
   `rvformal_csr_marchid_inputs \
@@ -1145,7 +1147,8 @@ localparam [11:0] csr_uindex_mip = 12'hFFF; \
   .rvfi_mem_rmask (rvfi_mem_rmask), \
   .rvfi_mem_wmask (rvfi_mem_wmask), \
   .rvfi_mem_rdata (rvfi_mem_rdata), \
-  .rvfi_mem_wdata (rvfi_mem_wdata) \
+  .rvfi_mem_wdata (rvfi_mem_wdata), \
+  .rvfi_ext_dbg_req (rvfi_ext_dbg_req) \
   `rvformal_mem_fault_conn \
   `rvformal_csr_mvendorid_conn \
   `rvformal_csr_marchid_conn \

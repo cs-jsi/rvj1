@@ -158,7 +158,11 @@ def get_elf_flags(elf_file) -> dict:
     "Check if there are any flags for the test in the elf file."
     with open(elf_file, 'rb') as f:
         elf = ELFFile(f)
-        rodata = elf.get_section_by_name('.rodata').data().decode('ascii')
+        rodata_sec = elf.get_section_by_name('.rodata')
+        if rodata_sec is not None:
+            rodata = rodata_sec.data().decode('ascii')
+        else:
+            rodata = ""
     return {
         'enable_debug_seq': int('enable_debug_seq=1' in rodata), 
         'enable_irq_seq': int('enable_irq_seq=1' in rodata)

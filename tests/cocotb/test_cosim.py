@@ -19,6 +19,8 @@ from cpu_tb import CpuTB
 
 START_PC = 0x8000_0000
 
+RVFI_DBG_CAUSE_EXT_REQ = 0x3
+
 MCYCLE   = 0xB00
 MINSTRET = 0xB02
 MIP      = 0x344
@@ -48,10 +50,11 @@ async def test_cosim(
     elf,
     log
 ):
-    log.info(f"Running test with ELF file: {elf}")
+    log.info(f"Running test with ELF file: {elf}.")
     exit_addr = int(os.environ.get("EXIT_ADDR"))
     enable_irq_seq = int(os.environ.get("ENABLE_IRQ_SEQ"))
     enable_debug_seq = int(os.environ.get("ENABLE_DEBUG_SEQ"))
+    log.info(f"Test parameters:\nexit_addr: {hex(exit_addr)}\n enable_irq_seq: {enable_irq_seq}\n enable_debug_seq: {enable_debug_seq}.")
     # Setup simulator
     sim_cfg = cfg_t(
         priv="m",
@@ -122,7 +125,7 @@ def sync_hart_state(rvfi_msg, hart) -> None:
         hart.state.mip.backdoor_write_with_mask(0xFFFF_FFFF, rvfi_msg.csr_mip_rdata)
         hart.step(1)
         hart.state.mip.backdoor_write_with_mask(0xFFFF_FFFF, 0x0)
-    if rvfi_msg.dbg_mode:
+    if rvfi_msg.ext_dbg_req:
         hart.halt_request = HR_REGULAR # Set halt request to match debug mode (dbg is cause)
         hart.step(0) # Step to enter debug mode
         hart.halt_request = HR_NONE # Clear halt request to match debug mode exit

@@ -36,6 +36,7 @@ class RvfiMonitor(BaseMonitor):
                     mem_wmask          = self.io.get("mem_wmask"),
                     mem_rdata          = self.io.get("mem_rdata"),
                     mem_wdata          = self.io.get("mem_wdata"),
+                    ext_dbg_req        = self.io.get("dbg_req_i"),
                     csr_mstatus_rmask  = self.io.get("csr_mstatus_rmask"),
                     csr_mstatus_wmask  = self.io.get("csr_mstatus_wmask"),
                     csr_mstatus_rdata  = self.io.get("csr_mstatus_rdata"),
