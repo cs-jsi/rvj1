@@ -17,12 +17,9 @@ SECTIONS
   . = 0x800;
   .debug_rom : { KEEP(*(.debug_rom)) } :debug_rom
   
-
   . = 0x80000000;
   .text.init : { *(.text.init) } :text
   .text : { *(.text) } :text
-
-  . = 0x80200000;
   .data : { *(.data) } :data
   /* assign remaining data sections to :data */
 }

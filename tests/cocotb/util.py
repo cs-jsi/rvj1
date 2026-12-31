@@ -7,7 +7,6 @@ import os
 import re
 from subprocess import run
 from elftools.elf.elffile import ELFFile
-import numpy as np
 import logging
 
 _log = logging.getLogger("util")
@@ -92,30 +91,44 @@ def gen_bender_flist(config):
     else:
         run_make(makefile=MAIN_MK, config=None, target=f"sim_flist_{config}")
 
+def swap_bytes(data: str) -> str:
+    "Swaps bytes in a hex string"
+    if len(data) % 2 != 0:
+        raise ValueError("Hex string must have even length")
+    swapped = ''.join([data[i:i+2] for i in range(0, len(data), 2)][::-1])
+    return swapped
 
 def elf2hex(elf_file) -> str:
     "Transforms .elf file to hex and writes it to hex_file"
-    hex_str=""
     with open(elf_file, 'rb') as f:
         elf = ELFFile(f)
-        for segment in elf.iter_segments():
-            if segment['p_type'] == 'PT_LOAD':
-                addr = segment['p_paddr']
-                assert addr >= 0x8000_0000
-                rel_word_addr = int((addr - 0x8000_0000) / 4)
-                hex_str += f"@{rel_word_addr:08x}\n"
-                data = list(map(lambda d: f"{d:02x}", segment.data()))
-                if len(data) % 4 != 0:
-                    nzeros = 4 - (len(data) % 4)
-                    for _ in range(nzeros):
-                        data.append('00')
-                arr = np.array(data)
-                narr = arr.reshape(-1, 4)
-                for word in narr:
-                    hex_str += word[3] + word[2] + word[1] + word[0] + "\n"
-    with open(elf_file.with_suffix('.hex'), 'w') as hex_file:
-        hex_file.write(hex_str)
-    return elf_file.with_suffix('.hex')
+        # Segment 0 is the program header, segments 1-4 are the loadable segments
+        assert elf.get_segment(1)['p_type'] == 'PT_LOAD' # debug exception
+        assert elf.get_segment(2)['p_type'] == 'PT_LOAD' # debug rom
+        assert elf.get_segment(3)['p_type'] == 'PT_LOAD' # text
+        assert elf.get_segment(4)['p_type'] == 'PT_LOAD' # data
+        assert elf.get_segment(5)['p_type'] == 'PT_NULL' # end of program
+        dbg_exc_hex = "\n".join(map(swap_bytes, elf.get_segment(1).data().hex('\n', 4).split('\n')))
+        dbg_rom_hex = "\n".join(map(swap_bytes, elf.get_segment(2).data().hex('\n', 4).split('\n')))
+        text_hex = "\n".join(map(swap_bytes, elf.get_segment(3).data().hex('\n', 4).split('\n')))
+        data_hex = "\n".join(map(swap_bytes, elf.get_segment(4).data().hex('\n', 4).split('\n')))
+        # word addresses relative to memory base for debug segments, the addresses are absolute, 
+        # for text and data segments, the addresses are relative to 0x8000_0000
+        dbg_exc_addr_w = int(elf.get_segment(1)['p_paddr'] / 4)
+        dbg_rom_addr_w = int(elf.get_segment(2)['p_paddr'] / 4)
+        text_addr_w = int((elf.get_segment(3)['p_paddr'] - 0x8000_0000) / 4)
+        data_addr_w = int((elf.get_segment(4)['p_paddr'] - 0x8000_0000) / 4)
+    dbg_hex  = f"@{dbg_exc_addr_w:08x}\n{dbg_exc_hex}\n@{dbg_rom_addr_w:08x}\n{dbg_rom_hex}"
+    if dbg_exc_hex == '' and  dbg_rom_hex == '':
+        dbg_hex = "00000000" # Dummy debug rom
+    main_hex = f"@{text_addr_w:08x}\n{text_hex}\n@{data_addr_w:08x}\n{data_hex}"
+    main_hex_file = elf_file.with_suffix('.hex')
+    dbg_hex_file =  elf_file.with_suffix('.dbg.hex')
+    with open(main_hex_file, 'w') as f:
+        f.write(main_hex)
+    with open(dbg_hex_file, 'w') as f:
+        f.write(dbg_hex)
+    return main_hex_file, dbg_hex_file
 
 def get_exit_addr(elf_file) -> int:
     "Based on the elf file determines the exit address"

@@ -204,5 +204,28 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
     .obi_rdata_o  (obi_r_chans_sub[XbarSbrMem].obi_rdata)
   );
 
+  /*obi_ram #(
+    .INIT_FILE     (INIT_FILE),
+    .INIT_FILE_BIN (INIT_FILE_BIN),
+    .MEM_SIZE_WORDS(MEM_SIZE_WORDS),
+    .IDLEN         (xbar_cfg.IdWidth + 2)
+  ) debug_mem (
+    .clk_i  (clk),
+    .rstn_i (rstn),
+
+    .obi_aid_i    (obi_a_chans_sub[XbarSbrMem].obi_aid),
+    .obi_areq_i   (obi_a_chans_sub[XbarSbrMem].obi_areq),
+    .obi_agnt_o   (obi_agnt_signals_sub[XbarSbrMem]),
+    .obi_aaddr_i  (obi_a_chans_sub[XbarSbrMem].obi_aadr),
+    .obi_awe_i    (obi_a_chans_sub[XbarSbrMem].obi_awe),
+    .obi_awdata_i (obi_a_chans_sub[XbarSbrMem].obi_awdata),
+    .obi_abe_i    (obi_a_chans_sub[XbarSbrMem].obi_abe),
+
+    .obi_rid_o    (obi_r_chans_sub[XbarSbrMem].obi_rid),
+    .obi_rvalid_o (obi_r_chans_sub[XbarSbrMem].obi_rvalid),
+    .obi_rready_i (obi_rready_signals_sub[XbarSbrMem]),
+    .obi_rdata_o  (obi_r_chans_sub[XbarSbrMem].obi_rdata)
+  );*/
+
 
 endmodule

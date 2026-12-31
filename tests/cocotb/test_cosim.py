@@ -48,14 +48,17 @@ async def test_cosim(
     elf,
     log
 ):
-    enable_irq_sequence = False #elf_flag_present(elf, )
+    enable_irq_sequence = False
     enable_debug_sequence = False
     log.info(f"Running test with ELF file: {elf}")
     exit_addr = int(os.environ.get("EXIT_ADDR"))
     # Setup simulator
     sim_cfg = cfg_t(
         priv="m",
-        mem_layout=[mem_cfg_t(0x8000_0000, 0x1000_0000)],
+        mem_layout=[
+            mem_cfg_t(0x0000_0000, 0x0000_1000),
+            mem_cfg_t(0x8000_0000, 0x1000_0000)
+        ],
         start_pc=START_PC
     )
     spike = sim_t(

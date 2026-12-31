@@ -300,8 +300,9 @@ def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], A
     (runner, hdl_toplevel, build_dir) = cpu_build
     config = request.node.callspec.params["cpu_build"]
     elf = request.node.callspec.params["elf"]
-    hex_file = elf2hex(elf)
+    main_hex_file, debug_hex_file = elf2hex(elf)
     exit_addr = get_exit_addr(elf)
+    elf_flags = get_elf_flags(elf)
     print(f"Using  the exit address: {hex(exit_addr)}")
     results_xml_file = build_dir / f"results_{str(worker_id)}.xml"
     return lambda: runner.test(
@@ -316,6 +317,7 @@ def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], A
             "ELF_FILE": elf,
             "DTB_FILE": f"/workspaces/rvj1/build/{config}/config/sim.dtb",
             "EXIT_ADDR": str(exit_addr),
+            "FLAGS": str(elf_flags)
         },
         verbose=True
     )
