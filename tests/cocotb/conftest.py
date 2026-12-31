@@ -122,11 +122,6 @@ def pytest_configure(config):
 
     configs = config.getoption("--config") or CONFIGS
     for config_name in configs:
-        run_make(
-            makefile=MAIN_MK,
-            config=config_name,
-            target="devtreeblob",
-        )
         # Run the other required make targets here too.
         ELF_DIRS = list(itertools.chain.from_iterable(ELF_GROUP_DIRS.values()))
         for directory in ELF_DIRS:
@@ -318,8 +313,8 @@ def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], A
         test_dir=get_make_var("TEST_COCOTB_DIR"),
         results_xml=results_xml_file,
         extra_env={
+            "ISA": get_make_var('ISA'),
             "ELF_FILE": elf,
-            "DTB_FILE": f"/workspaces/rvj1/build/{config}/config/sim.dtb",
             "EXIT_ADDR": str(exit_addr),
             "ENABLE_DEBUG_SEQ": str(elf_flags['enable_debug_seq']),
             "ENABLE_IRQ_SEQ": str(elf_flags['enable_debug_seq'])

@@ -45,7 +45,7 @@ async def test_regcmp(
     # Get expected result from spike simulation
     spike_sim_res = spike_sim_elf(
         elf, 
-        os.environ['DTB_FILE'], 
+        os.environ['ISA'], 
         START_PC,
         log
     )
@@ -79,22 +79,24 @@ async def test_regcmp(
         )
 
 
-def spike_sim_elf(elf_file, dtb_file, start_pc, log) -> dict:
+def spike_sim_elf(elf_file, isa, start_pc, log) -> dict:
     "Simulates the elf file using spike and returns the final register state."
     # Setup simulator
     sim_cfg = cfg_t(
+        isa=isa,
         priv="m",
-        mem_layout=[mem_cfg_t(0x8000_0000, 0x1000_0000)],
+        mem_layout=[
+            mem_cfg_t(0x0000_0000, 0x0000_1000),
+            mem_cfg_t(0x8000_0000, 0x1000_0000)
+        ],
         start_pc=start_pc
     )
     spike = sim_t(
         cfg = sim_cfg,
         halted = False,
-        dtb_discovery = True,
+        dtb_discovery = False,
         plugin_device_factories = [],
         args = [str(elf_file),],
-        dtb_file = dtb_file,
-        dm_config = debug_module_config_t()
     )
     hart0 = spike.get_core(0)
     spike.start() # Initialize simulation (load ELF, setup boot rom)

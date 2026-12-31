@@ -50,13 +50,15 @@ async def test_cosim(
     elf,
     log
 ):
-    log.info(f"Running test with ELF file: {elf}.")
+    isa = os.environ.get('ISA')
     exit_addr = int(os.environ.get("EXIT_ADDR"))
     enable_irq_seq = int(os.environ.get("ENABLE_IRQ_SEQ"))
     enable_debug_seq = int(os.environ.get("ENABLE_DEBUG_SEQ"))
+    log.info(f"Running test on ISA:{isa} and with ELF file: {elf}.")
     log.info(f"Test parameters:\nexit_addr: {hex(exit_addr)}\n enable_irq_seq: {enable_irq_seq}\n enable_debug_seq: {enable_debug_seq}.")
     # Setup simulator
     sim_cfg = cfg_t(
+        isa=isa,
         priv="m",
         mem_layout=[
             mem_cfg_t(0x0000_0000, 0x0000_1000),
@@ -67,7 +69,7 @@ async def test_cosim(
     spike = sim_t(
         cfg = sim_cfg,
         halted = False,
-        dtb_discovery = True,
+        dtb_discovery = False,
         plugin_device_factories = [],
         args = [str(elf),],
     )

@@ -8,7 +8,6 @@ PYTHON    ?= python
 BENDER    ?= bender
 VERILATOR ?= verilator
 RVGEN     ?= rvgen
-DTC       ?= dtc
 
 # Random
 RAND_SEED ?= 42
@@ -54,8 +53,6 @@ BUILD_IFU_SIM_FLIST    := $(abspath $(BUILD_IFU_DIR)/sim_sources.flist)
 BUILD_IFU_RVC_SIM_FLIST:= $(abspath $(BUILD_IFU_RVC_DIR)/sim_sources.flist)
 BUILD_LSU_DIR          := $(abspath $(ROOT_DIR)/build/lsu)
 BUILD_LSU_SIM_FILST    := $(abspath $(BUILD_LSU_DIR)/sim_sources.flist)
-
-SCRIPTS_DTS            := $(abspath $(SCRIPTS_DIR)/$(CONFIG).dts)
 
 # GNU
 RISCV_PREFIX  ?= riscv64-unknown-elf-
