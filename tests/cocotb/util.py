@@ -108,14 +108,16 @@ def elf2hex(elf_file) -> str:
         assert elf.get_segment(3)['p_type'] == 'PT_LOAD' # text
         assert elf.get_segment(4)['p_type'] == 'PT_LOAD' # data
         assert elf.get_segment(5)['p_type'] == 'PT_NULL' # end of program
-        dbg_exc_hex = "\n".join(map(swap_bytes, elf.get_segment(1).data().hex('\n', 4).split('\n')))
-        dbg_rom_hex = "\n".join(map(swap_bytes, elf.get_segment(2).data().hex('\n', 4).split('\n')))
+        dbg_rom_hex = "\n".join(map(swap_bytes, elf.get_segment(1).data().hex('\n', 4).split('\n')))
+        dbg_exc_hex = "\n".join(map(swap_bytes, elf.get_segment(2).data().hex('\n', 4).split('\n')))
         text_hex = "\n".join(map(swap_bytes, elf.get_segment(3).data().hex('\n', 4).split('\n')))
         data_hex = "\n".join(map(swap_bytes, elf.get_segment(4).data().hex('\n', 4).split('\n')))
         # word addresses relative to memory base for debug segments, the addresses are absolute, 
         # for text and data segments, the addresses are relative to 0x8000_0000
-        dbg_exc_addr_w = int(elf.get_segment(1)['p_paddr'] / 4)
-        dbg_rom_addr_w = int(elf.get_segment(2)['p_paddr'] / 4)
+        for i in range(1, 5):
+            assert elf.get_segment(i)['p_paddr'] % 4 == 0, 'Addresses must be word aligned.'
+        dbg_rom_addr_w = int(elf.get_segment(1)['p_paddr'] / 4)
+        dbg_exc_addr_w = int(elf.get_segment(2)['p_paddr'] / 4)
         text_addr_w = int((elf.get_segment(3)['p_paddr'] - 0x8000_0000) / 4)
         data_addr_w = int((elf.get_segment(4)['p_paddr'] - 0x8000_0000) / 4)
     dbg_hex  = f"@{dbg_exc_addr_w:08x}\n{dbg_exc_hex}\n@{dbg_rom_addr_w:08x}\n{dbg_rom_hex}"
@@ -152,3 +154,12 @@ def get_exit_symbol(sym_section) -> str:
             return exit_symbol
     raise KeyError("No exit symbol found in ELF file")
 
+def get_elf_flags(elf_file) -> dict:
+    "Check if there are any flags for the test in the elf file."
+    with open(elf_file, 'rb') as f:
+        elf = ELFFile(f)
+        rodata = elf.get_section_by_name('.rodata').data().decode('ascii')
+    return {
+        'enable_debug_seq': int('enable_debug_seq=1' in rodata), 
+        'enable_irq_seq': int('enable_irq_seq=1' in rodata)
+    }

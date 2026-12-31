@@ -70,3 +70,7 @@ class IrqRequest(BaseTransaction):
     lcofi: bool = False
     platform: int = 0x0
     nmi: bool = False
+
+@dataclass(kw_only=True)
+class DbgRequest(BaseTransaction):
+    req: bool = False

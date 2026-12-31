@@ -8,7 +8,9 @@ from forastero.io import IORole, io_suffix_style, io_plain_style
 from cocotb.triggers import ClockCycles
 from rvfi.response import RvfiMonitor
 from rvj1.io import IrqIO
+from rvj1.io import DebugIO
 from rvj1.request import IrqDriver
+from rvj1.request import DbgDriver
 from rvfi.io import RvfiIO
 
 class CpuTB(BaseBench):
@@ -16,6 +18,8 @@ class CpuTB(BaseBench):
         super().__init__(dut, clk=dut.clk, rst=dut.rstn, rst_active_high=False)
         irq_io   = IrqIO(dut, "irq",  IORole.RESPONDER, io_style=io_suffix_style)
         self.register("irq_drv", IrqDriver(self, irq_io, self.clk, self.rst, blocking=False), scoreboard=False)
+        dbg_io   = DebugIO(dut, "dbg", IORole.RESPONDER, io_style=io_suffix_style)
+        self.register("dbg_drv", DbgDriver(self, dbg_io, self.clk, self.rst, blocking=False), scoreboard=False)
         rvfi_io  = RvfiIO (dut, "rvfi", IORole.INITIATOR, io_style=io_plain_style)
         self.register("rvfi_mon", RvfiMonitor(self, rvfi_io, self.clk, self.rst), scoreboard=False)
 

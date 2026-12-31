@@ -22,10 +22,11 @@ package rvj1_sim_pkg;
   localparam int unsigned IdWidth   = 4;
 
   localparam int unsigned NumManagers     = 3;
-  localparam int unsigned NumSubordinates = 1;
+  localparam int unsigned NumSubordinates = 2;
 
   typedef enum int {
-    XbarSbrMem   = 0
+    XbarSbrDbgMem  = 0,
+    XbarSbrMainMem = 1
   } xbar_sub_e;
 
   typedef enum int {
@@ -41,7 +42,7 @@ package rvj1_sim_pkg;
   );
 
   localparam bit unsigned [xbar_cfg.Subordinates-1:0] UseSrFifoMask = 1'b1;
-  localparam int unsigned SrFifoDepth [xbar_cfg.Subordinates] = '{4};
+  localparam int unsigned SrFifoDepth [xbar_cfg.Subordinates] = '{4, 4};
 
   typedef struct packed {
         logic [xbar_cfg.IdWidth-1:0]          obi_aid;

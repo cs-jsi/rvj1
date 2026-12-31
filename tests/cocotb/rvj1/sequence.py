@@ -8,7 +8,7 @@ from forastero import DriverEvent, SeqContext
 from cocotb.triggers import ClockCycles
 from .transaction import DecoderBackpressure, LsuRequest, IfuJmpRequest, IrqRequest
 from .response import DecoderResponder
-from .request import LsuInitiator, IfuJmpInitiator, IrqDriver
+from .request import LsuInitiator, IfuJmpInitiator, IrqDriver, DbgDriver
 
 
 @forastero.sequence()
@@ -84,6 +84,26 @@ async def irq_rand_seq(
                     lcofi    = ctx.random.random() > likelyhood,
                     platform = ctx.random.getrandbits(16) * (ctx.random.random() > likelyhood),
                     nmi      = ctx.random.random() > likelyhood
+                )
+            )
+            await irq_drv.wait_for(DriverEvent.PRE_DRIVE)
+
+
+@forastero.sequence()
+@forastero.requires("dbg_drv", DbgDriver)
+async def debug_req_rand_seq(
+    ctx: SeqContext, 
+    dbg_drv: DbgDriver,
+    min_latency = 100,
+    max_latency = 500,
+    likelyhood = 0.9
+):
+    while True:
+        await ClockCycles(ctx.clk, ctx.random.randint(min_latency, max_latency))
+        async with ctx.lock(irq_drv):
+            irq_drv.enqueue(
+                DbgRequest(
+                    req = ctx.random.random() > likelyhood,
                 )
             )
             await irq_drv.wait_for(DriverEvent.PRE_DRIVE)

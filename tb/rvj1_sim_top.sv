@@ -18,7 +18,9 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
   input  logic          irq_sw_i,
   input  logic          irq_lcofi_i,
   input  logic [15:0]   irq_platform_i,
-  input  logic          irq_nmi_i
+  input  logic          irq_nmi_i,
+
+  input  logic          dbg_req_i
 
   // RISC-V Formal Interface
   `ifdef RVFI
@@ -54,8 +56,6 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
   logic [DataWidth-1:0] obi_data_rdata;
   logic                 obi_data_rerr;
 
-  logic                 debug_req;
-
   mgr_obi_a_t obi_a_chans_mgr        [NumManagers];
   logic       obi_agnt_signals_mgr   [NumManagers];
   mgr_obi_r_t obi_r_chans_mgr        [NumManagers];
@@ -67,7 +67,8 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
   logic       obi_rready_signals_sub [NumSubordinates];
 
   addr_map_t address_map [xbar_cfg.NoMaps];
-  assign address_map[XbarSbrMem] = '{idx: 0, base: 32'h8000_0000, mask: 32'hfff8_0000}; 
+  assign address_map[XbarSbrDbgMem]  = '{idx: 0, base: 32'h0000_0000, mask: 32'hffff_f000};
+  assign address_map[XbarSbrMainMem] = '{idx: 1, base: 32'h8000_0000, mask: 32'hfff8_0000}; 
 
   rvj1_obi #(
     .CompressedEnabled(CompressedEnabled),
@@ -116,7 +117,7 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
     .irq_platform_i (irq_platform_i),
     .irq_nmi_i      (irq_nmi_i),
 
-    .ext_dbg_req_i  (debug_req)
+    .ext_dbg_req_i  (dbg_req_i)
 
     // verilator lint_off REDEFMACRO
     `ifdef RVFI
@@ -184,48 +185,50 @@ module rvj1_sim_top import rvj1_sim_pkg::*; #(
   obi_ram #(
     .INIT_FILE     (INIT_FILE),
     .INIT_FILE_BIN (INIT_FILE_BIN),
+    .PLUSARG       ("MAIN_MEM_INIT_FILE"),
     .MEM_SIZE_WORDS(MEM_SIZE_WORDS),
     .IDLEN         (xbar_cfg.IdWidth + 2)
-  ) mem (
+  ) main_mem (
     .clk_i  (clk),
     .rstn_i (rstn),
 
-    .obi_aid_i    (obi_a_chans_sub[XbarSbrMem].obi_aid),
-    .obi_areq_i   (obi_a_chans_sub[XbarSbrMem].obi_areq),
-    .obi_agnt_o   (obi_agnt_signals_sub[XbarSbrMem]),
-    .obi_aaddr_i  (obi_a_chans_sub[XbarSbrMem].obi_aadr),
-    .obi_awe_i    (obi_a_chans_sub[XbarSbrMem].obi_awe),
-    .obi_awdata_i (obi_a_chans_sub[XbarSbrMem].obi_awdata),
-    .obi_abe_i    (obi_a_chans_sub[XbarSbrMem].obi_abe),
+    .obi_aid_i    (obi_a_chans_sub[XbarSbrMainMem].obi_aid),
+    .obi_areq_i   (obi_a_chans_sub[XbarSbrMainMem].obi_areq),
+    .obi_agnt_o   (obi_agnt_signals_sub[XbarSbrMainMem]),
+    .obi_aaddr_i  (obi_a_chans_sub[XbarSbrMainMem].obi_aadr),
+    .obi_awe_i    (obi_a_chans_sub[XbarSbrMainMem].obi_awe),
+    .obi_awdata_i (obi_a_chans_sub[XbarSbrMainMem].obi_awdata),
+    .obi_abe_i    (obi_a_chans_sub[XbarSbrMainMem].obi_abe),
 
-    .obi_rid_o    (obi_r_chans_sub[XbarSbrMem].obi_rid),
-    .obi_rvalid_o (obi_r_chans_sub[XbarSbrMem].obi_rvalid),
-    .obi_rready_i (obi_rready_signals_sub[XbarSbrMem]),
-    .obi_rdata_o  (obi_r_chans_sub[XbarSbrMem].obi_rdata)
+    .obi_rid_o    (obi_r_chans_sub[XbarSbrMainMem].obi_rid),
+    .obi_rvalid_o (obi_r_chans_sub[XbarSbrMainMem].obi_rvalid),
+    .obi_rready_i (obi_rready_signals_sub[XbarSbrMainMem]),
+    .obi_rdata_o  (obi_r_chans_sub[XbarSbrMainMem].obi_rdata)
   );
 
-  /*obi_ram #(
+  obi_ram #(
     .INIT_FILE     (INIT_FILE),
     .INIT_FILE_BIN (INIT_FILE_BIN),
+    .PLUSARG       ("DEBUG_MEM_INIT_FILE"),
     .MEM_SIZE_WORDS(MEM_SIZE_WORDS),
     .IDLEN         (xbar_cfg.IdWidth + 2)
   ) debug_mem (
     .clk_i  (clk),
     .rstn_i (rstn),
 
-    .obi_aid_i    (obi_a_chans_sub[XbarSbrMem].obi_aid),
-    .obi_areq_i   (obi_a_chans_sub[XbarSbrMem].obi_areq),
-    .obi_agnt_o   (obi_agnt_signals_sub[XbarSbrMem]),
-    .obi_aaddr_i  (obi_a_chans_sub[XbarSbrMem].obi_aadr),
-    .obi_awe_i    (obi_a_chans_sub[XbarSbrMem].obi_awe),
-    .obi_awdata_i (obi_a_chans_sub[XbarSbrMem].obi_awdata),
-    .obi_abe_i    (obi_a_chans_sub[XbarSbrMem].obi_abe),
+    .obi_aid_i    (obi_a_chans_sub[XbarSbrDbgMem].obi_aid),
+    .obi_areq_i   (obi_a_chans_sub[XbarSbrDbgMem].obi_areq),
+    .obi_agnt_o   (obi_agnt_signals_sub[XbarSbrDbgMem]),
+    .obi_aaddr_i  (obi_a_chans_sub[XbarSbrDbgMem].obi_aadr),
+    .obi_awe_i    (obi_a_chans_sub[XbarSbrDbgMem].obi_awe),
+    .obi_awdata_i (obi_a_chans_sub[XbarSbrDbgMem].obi_awdata),
+    .obi_abe_i    (obi_a_chans_sub[XbarSbrDbgMem].obi_abe),
 
-    .obi_rid_o    (obi_r_chans_sub[XbarSbrMem].obi_rid),
-    .obi_rvalid_o (obi_r_chans_sub[XbarSbrMem].obi_rvalid),
-    .obi_rready_i (obi_rready_signals_sub[XbarSbrMem]),
-    .obi_rdata_o  (obi_r_chans_sub[XbarSbrMem].obi_rdata)
-  );*/
+    .obi_rid_o    (obi_r_chans_sub[XbarSbrDbgMem].obi_rid),
+    .obi_rvalid_o (obi_r_chans_sub[XbarSbrDbgMem].obi_rvalid),
+    .obi_rready_i (obi_rready_signals_sub[XbarSbrDbgMem]),
+    .obi_rdata_o  (obi_r_chans_sub[XbarSbrDbgMem].obi_rdata)
+  );
 
 
 endmodule

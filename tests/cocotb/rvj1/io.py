@@ -137,7 +137,7 @@ class DebugIO(BaseIO):
             dut=dut,
             name=name,
             role=role,
-            init_sigs=["dbg_req"],
+            init_sigs=["req"],
             resp_sigs=[],
             io_style=io_style,
         )

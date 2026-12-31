@@ -8,6 +8,7 @@ from forastero.driver import BaseDriver
 from .transaction import LsuRequest
 from .transaction import IfuJmpRequest
 from .transaction import IrqRequest
+from .transaction import DbgRequest
 
 class LsuInitiator(BaseDriver):
     async def drive(self, transaction: LsuRequest):
@@ -46,3 +47,9 @@ class IrqDriver(BaseDriver):
         self.io.set("lcofi", False)
         self.io.set("platform", 0x0)
         self.io.set("nmi", False)
+
+class DbgDriver(BaseDriver):
+    async def drive(self, transaction: DbgRequest):
+        self.io.set("req", transaction.req)
+        await RisingEdge(self.clk)
+        self.io.set("req", False)

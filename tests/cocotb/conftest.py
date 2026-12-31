@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from util import elf2hex
 from util import get_exit_addr
+from util import get_elf_flags
 from util import (get_make_var, 
                   get_valid_configs, 
                   get_config_var,
@@ -309,7 +310,10 @@ def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], A
         hdl_toplevel=hdl_toplevel,
         hdl_toplevel_lang='verilog',
         test_module=request.module.__name__,
-        plusargs=[f"+MEM_INIT_FILE={str(hex_file)}"],
+        plusargs=[
+            f"+MAIN_MEM_INIT_FILE={str(main_hex_file)}",
+            f"+DEBUG_MEM_INIT_FILE={str(debug_hex_file)}"
+        ],
         build_dir=build_dir,
         test_dir=get_make_var("TEST_COCOTB_DIR"),
         results_xml=results_xml_file,
@@ -317,7 +321,8 @@ def cpu_fixture(request: FixtureRequest, cpu_build, worker_id) -> Callable[[], A
             "ELF_FILE": elf,
             "DTB_FILE": f"/workspaces/rvj1/build/{config}/config/sim.dtb",
             "EXIT_ADDR": str(exit_addr),
-            "FLAGS": str(elf_flags)
+            "ENABLE_DEBUG_SEQ": str(elf_flags['enable_debug_seq']),
+            "ENABLE_IRQ_SEQ": str(elf_flags['enable_debug_seq'])
         },
         verbose=True
     )

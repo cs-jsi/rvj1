@@ -9,7 +9,7 @@ import tempfile
 import datetime
 from forastero.monitor import MonitorEvent
 from cocotb.triggers import ClockCycles
-from rvj1.sequence import irq_rand_seq
+from rvj1.sequence import irq_rand_seq, debug_req_rand_seq
 from riscv.sim import sim_t
 from riscv.cfg import cfg_t, mem_cfg_t
 from riscv.debug_module import debug_module_config_t
@@ -48,10 +48,10 @@ async def test_cosim(
     elf,
     log
 ):
-    enable_irq_sequence = False
-    enable_debug_sequence = False
     log.info(f"Running test with ELF file: {elf}")
     exit_addr = int(os.environ.get("EXIT_ADDR"))
+    enable_irq_seq = int(os.environ.get("ENABLE_IRQ_SEQ"))
+    enable_debug_seq = int(os.environ.get("ENABLE_DEBUG_SEQ"))
     # Setup simulator
     sim_cfg = cfg_t(
         priv="m",
@@ -67,22 +67,17 @@ async def test_cosim(
         dtb_discovery = True,
         plugin_device_factories = [],
         args = [str(elf),],
-        dtb_file = os.environ['DTB_FILE'],
-        dm_config = debug_module_config_t()
     )
     hart0 = spike.get_core(0)
     spike.start() # Initialize simulation (load ELF, setup boot rom)
     hart0.reset()
-    hart0.step(5) # Get out of trampoline
-    from remote_pdb import RemotePdb; rpdb = RemotePdb("127.0.0.1", 4000)
-    rpdb.set_trace()
     assert (hart0.state.pc & 0xFFFF_FFFF) == START_PC, (
         f"After 5 steps PC should be {hex(START_PC)}, not {hex(hart0.state.pc)}."
     )
-    if enable_irq_sequence:
+    if enable_irq_seq:
         tb.schedule(irq_rand_seq(irq_drv=tb.irq_drv), blocking=False)
-    if enable_debug_sequence:
-        tb.schedule(debug_req_rand_seq(debug_drv=tb.debug_drv), blocking=False)
+    if enable_debug_seq:
+        tb.schedule(debug_req_rand_seq(dbg_drv=tb.dbg_drv), blocking=False)
     while True:
         rvfi_msg = await tb.rvfi_mon.wait_for(MonitorEvent.CAPTURE)
         sync_hart_state(rvfi_msg, hart0)
