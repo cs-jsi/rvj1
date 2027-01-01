@@ -101,7 +101,6 @@ def spike_sim_elf(elf_file, isa, start_pc, log) -> dict:
     hart0 = spike.get_core(0)
     spike.start() # Initialize simulation (load ELF, setup boot rom)
     hart0.reset()
-    hart0.step(5) # Get out of trampoline
     assert (hart0.state.pc & 0xFFFF_FFFF) == start_pc, (
         f"After 5 steps PC should be {hex(start_pc)}, not {hex(hart0.state.pc)}."
     )

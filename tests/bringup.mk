@@ -4,7 +4,6 @@ include $(THIS_MAKEFILE_DIR)/../common.mk
 BRINGUP_SOURCES := $(shell find $(TEST_BRINGUP_DIR) -type f -name '*.s' | sed 's|^\./||')
 BRINGUP_ELFS    := $(patsubst $(TEST_BRINGUP_DIR)/%.s,$(BUILD_TEST_BRINGUP_DIR)/%.elf,$(BRINGUP_SOURCES))
 
-RISCV_LINK_SCRIPT := $(SCRIPTS_DIR)/bringup.ld
 RISCV_GCC_ARGS := \
 	-O0 \
 	-march=$(ISA) \
@@ -14,7 +13,7 @@ RISCV_GCC_ARGS := \
 	-fvisibility=hidden \
 	-nostdlib \
 	-nostartfiles \
-	-T $(RISCV_LINK_SCRIPT)
+	-T $(SIM_LINKER_FILE)
 
 .PHONY: all clean
 all: $(BRINGUP_ELFS)

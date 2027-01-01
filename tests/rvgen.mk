@@ -32,7 +32,6 @@ RVGEN_ARGS := \
 	--start_seed $(RVGEN_START_SEED) \
 	-i $(RVGEN_NUM_ITER)
 
-RISCV_LINK_SCRIPT := $(SCRIPTS_DIR)/cosim.ld
 RISCV_GCC_ARGS    := \
 	-o0 \
 	-I $(TEST_RVGEN_DIR) \
@@ -43,7 +42,7 @@ RISCV_GCC_ARGS    := \
 	-fvisibility=hidden \
 	-nostdlib \
 	-nostartfiles \
-	-T $(RISCV_LINK_SCRIPT)
+	-T $(SIM_LINKER_FILE)
 
 .PHONY: all
 all: $(RVGEN_ELF_FILES)

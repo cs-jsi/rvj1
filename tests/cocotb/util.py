@@ -123,7 +123,9 @@ def elf2hex(elf_file) -> str:
     dbg_hex  = f"@{dbg_exc_addr_w:08x}\n{dbg_exc_hex}\n@{dbg_rom_addr_w:08x}\n{dbg_rom_hex}"
     if dbg_exc_hex == '' and  dbg_rom_hex == '':
         dbg_hex = "00000000" # Dummy debug rom
-    main_hex = f"@{text_addr_w:08x}\n{text_hex}\n@{data_addr_w:08x}\n{data_hex}"
+    main_hex = f"@{text_addr_w:08x}\n{text_hex}"
+    if data_hex != '':
+        main_hex += f"\n@{data_addr_w:08x}\n{data_hex}"
     main_hex_file = elf_file.with_suffix('.hex')
     dbg_hex_file =  elf_file.with_suffix('.dbg.hex')
     with open(main_hex_file, 'w') as f:

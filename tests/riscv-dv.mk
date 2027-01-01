@@ -13,7 +13,6 @@ BUILD_TEST_RISCVDV_ASM_DIR   := $(abspath $(BUILD_TEST_RISCVDV_DIR)/asm_test)
 ANNOTATE_ELF_PY              := $(abspath $(SCRIPTS_DIR)/annotate_elf.py)
 ADD_DEBUG_SECTION_PY         := $(abspath $(SCRIPTS_DIR)/add_debug_section.py)
 TEST_RISCVDV_CFG_INCLUDE_DIR := $(TEST_RISCVDV_CFG_DIR)/inc
-TEST_RISCVDV_CFG_LINK_SCRIPT := $(TEST_RISCVDV_CFG_INCLUDE_DIR)/link.ld
 
 RISCV_GCC_ARGS  := \
 	-I $(TEST_RISCVDV_CFG_INCLUDE_DIR) \
@@ -25,7 +24,7 @@ RISCV_GCC_ARGS  := \
 	-fvisibility=hidden \
 	-nostdlib \
 	-nostartfiles \
-	-T $(TEST_RISCVDV_CFG_LINK_SCRIPT)
+	-T $(SIM_LINKER_FILE)
 
 # Single instance tests (see yaml)
 RISCV_DV_TESTS_1 := \
